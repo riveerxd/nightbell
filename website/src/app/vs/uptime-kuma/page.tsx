@@ -6,6 +6,7 @@ import { Nav } from "@/components/site/nav"
 import { Serif } from "@/components/site/section"
 import { REPO } from "@/lib/site"
 import { pageMeta } from "@/lib/seo"
+import { breadcrumbLd, comparisonArticle } from "@/lib/structured"
 
 import {
   Block,
@@ -27,6 +28,20 @@ const DESCRIPTION =
   "Uptime Kuma keeps the history and the status page. It cannot page you when it is the thing that went down. A phone on another network can."
 
 export const metadata: Metadata = pageMeta({ path: "/vs/uptime-kuma", title: TITLE, description: DESCRIPTION })
+
+const ARTICLE = comparisonArticle({
+  path: "/vs/uptime-kuma",
+  headline: TITLE,
+  description: DESCRIPTION,
+  datePublished: "2026-10-12",
+  dateModified: "2026-11-30",
+})
+
+const CRUMBS = breadcrumbLd([
+  { name: "Nightbell", path: "/" },
+  { name: "Guides", path: "/guides" },
+  { name: "Nightbell vs Uptime Kuma", path: "/vs/uptime-kuma" },
+])
 
 const QUESTIONS: QA[] = [
   {
@@ -64,6 +79,8 @@ const ROWS: [string, string, string][] = [
 export default function Page() {
   return (
     <>
+      <JsonLd data={ARTICLE} />
+      <JsonLd data={CRUMBS} />
       <JsonLd data={faqLd("/vs/uptime-kuma#faq", QUESTIONS)} />
       <Nav />
       <main id="main">

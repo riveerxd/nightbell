@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
 import { Serif } from "@/components/site/section"
-import { SITE_URL } from "@/lib/site"
 import { pageMeta } from "@/lib/seo"
+import { breadcrumbLd, guideArticle } from "@/lib/structured"
 
 import {
   Block,
@@ -29,22 +29,20 @@ const DESCRIPTION =
 
 export const metadata: Metadata = pageMeta({ path: "/wireguard-server-monitoring", title: TITLE, description: DESCRIPTION })
 
-const abs = (p: string) => new URL(p, SITE_URL).href
-
-const ARTICLE = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": abs("/wireguard-server-monitoring#article"),
+const ARTICLE = guideArticle({
+  path: "/wireguard-server-monitoring",
   headline: "Monitoring a WireGuard server when it never answers",
   description: DESCRIPTION,
-  inLanguage: "en",
-  dependencies: "Android 8.0 or later",
-  author: { "@id": abs("/#author") },
-  publisher: { "@id": abs("/#author") },
-  about: { "@id": abs("/#app") },
-  isAccessibleForFree: true,
-  license: "https://www.apache.org/licenses/LICENSE-2.0",
-}
+  datePublished: "2026-11-09",
+  dateModified: "2026-11-30",
+  image: "/screens/wireguard-up.webp",
+})
+
+const CRUMBS = breadcrumbLd([
+  { name: "Nightbell", path: "/" },
+  { name: "Guides", path: "/guides" },
+  { name: "WireGuard server monitoring", path: "/wireguard-server-monitoring" },
+])
 
 const QUESTIONS: QA[] = [
   {
@@ -69,6 +67,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={ARTICLE} />
+      <JsonLd data={CRUMBS} />
       <JsonLd data={faqLd("/wireguard-server-monitoring#questions", QUESTIONS)} />
       <Nav />
       <main id="main">

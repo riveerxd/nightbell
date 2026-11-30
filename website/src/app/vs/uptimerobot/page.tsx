@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { pageMeta } from "@/lib/seo"
+import { breadcrumbLd, comparisonArticle } from "@/lib/structured"
 
 import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
@@ -26,6 +27,20 @@ const DESCRIPTION =
   "UptimeRobot watches while your phone is off. Nightbell is free and open source, needs no account, and pages you with a full-screen alarm. Which to pick."
 
 export const metadata: Metadata = pageMeta({ path: "/vs/uptimerobot", title: TITLE, description: DESCRIPTION })
+
+const ARTICLE = comparisonArticle({
+  path: "/vs/uptimerobot",
+  headline: TITLE,
+  description: DESCRIPTION,
+  datePublished: "2026-10-12",
+  dateModified: "2026-11-30",
+})
+
+const CRUMBS = breadcrumbLd([
+  { name: "Nightbell", path: "/" },
+  { name: "Guides", path: "/guides" },
+  { name: "Nightbell vs UptimeRobot", path: "/vs/uptimerobot" },
+])
 
 /*
   Nothing here states a price, a free tier limit, a monitor count or a check
@@ -73,6 +88,8 @@ const ROWS: [string, string, string][] = [
 export default function Page() {
   return (
     <>
+      <JsonLd data={ARTICLE} />
+      <JsonLd data={CRUMBS} />
       <JsonLd data={faqLd("/vs/uptimerobot#faq", QUESTIONS)} />
       <Nav />
       <main id="main">

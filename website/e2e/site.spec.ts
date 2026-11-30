@@ -7,6 +7,7 @@ import { CHANNELS, INDEXNOW_KEY, RELEASE, REPO } from "../src/lib/site"
 
 const ROUTES = [
   "/",
+  "/guides",
   "/faq",
   "/docs",
   "/docs/health-format",
@@ -14,9 +15,16 @@ const ROUTES = [
   "/android-background-limits",
   "/vs/uptimerobot",
   "/vs/uptime-kuma",
+  "/vs/pagerduty",
+  "/vs/ntfy-gotify",
   "/uptime-kuma-on-android",
+  "/prometheus-alertmanager-android",
   "/wireguard-server-monitoring",
   "/homelab-monitoring-on-android",
+  "/monitor-pihole-adguard-android",
+  "/monitor-website-changes-android",
+  "/urgent-email-alarm-android",
+  "/ssl-certificate-expiry-monitor-android",
 ]
 
 function watchErrors(page: Page) {
@@ -583,22 +591,51 @@ test("the app's structured data names its F-Droid and GitHub listings", async ({
 test("structured data carries every entity the old site published, and parses", async ({ request }) => {
   const want: Record<string, string[]> = {
     "/": ["SoftwareApplication", "WebSite", "Person", "VideoObject", "FAQPage"],
+    "/guides": ["CollectionPage", "BreadcrumbList"],
     "/faq": ["SoftwareApplication", "WebSite", "Person", "FAQPage"],
     "/docs": ["SoftwareApplication", "WebSite", "Person", "TechArticle"],
-    "/android-background-limits": ["TechArticle"],
-    "/vs/uptimerobot": ["FAQPage"],
-    "/vs/uptime-kuma": ["FAQPage"],
-    "/uptime-kuma-on-android": ["TechArticle", "FAQPage"],
-    "/wireguard-server-monitoring": ["TechArticle", "FAQPage"],
-    "/homelab-monitoring-on-android": ["TechArticle", "FAQPage"],
+    "/android-background-limits": ["TechArticle", "BreadcrumbList"],
+    "/vs/uptimerobot": ["Article", "BreadcrumbList", "FAQPage"],
+    "/vs/uptime-kuma": ["Article", "BreadcrumbList", "FAQPage"],
+    "/vs/pagerduty": ["Article", "BreadcrumbList", "FAQPage"],
+    "/vs/ntfy-gotify": ["Article", "BreadcrumbList", "FAQPage"],
+    "/uptime-kuma-on-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/prometheus-alertmanager-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/wireguard-server-monitoring": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/homelab-monitoring-on-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/monitor-pihole-adguard-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/monitor-website-changes-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/urgent-email-alarm-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
+    "/ssl-certificate-expiry-monitor-android": ["TechArticle", "BreadcrumbList", "FAQPage"],
   }
   for (const [path, types] of Object.entries(want)) {
     const html = await (await request.get(path)).text()
-    const found = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(
-      (m) => JSON.parse(m[1])["@type"]
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) =>
+      JSON.parse(m[1])
     )
+    const found = blocks.map((d) => d["@type"])
     for (const t of types) expect(found, `${t} on ${path}`).toContain(t)
+    const article = blocks.find((d) => d["@type"] === "TechArticle" || d["@type"] === "Article")
+    if (article) {
+      expect(article.datePublished, `datePublished on ${path}`).toBeTruthy()
+      expect(article.dateModified, `dateModified on ${path}`).toBeTruthy()
+      expect(article.mainEntityOfPage, `mainEntityOfPage on ${path}`).toBeTruthy()
+    }
   }
+})
+
+test("guides hub filters by topic with keyboard and click", async ({ page }) => {
+  await page.goto("/guides")
+  const rows = page.locator("main ol li")
+  await expect(rows).toHaveCount(13)
+  const compare = page.getByRole("tab", { name: /Comparisons/ })
+  await compare.click()
+  await expect(compare).toHaveAttribute("aria-selected", "true")
+  await expect(rows).toHaveCount(4)
+  await expect(page.locator("main").getByRole("link", { name: /Nightbell vs PagerDuty/ })).toBeVisible()
+  const all = page.getByRole("tab", { name: /^All/ })
+  await all.click()
+  await expect(rows).toHaveCount(13)
 })
 
 // The Markdown copies are written from the built HTML by scripts/markdown.mjs.

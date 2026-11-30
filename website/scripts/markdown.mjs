@@ -168,7 +168,27 @@ for (const rel of readdirSync(out, { recursive: true })) {
 }
 
 // The order a newcomer would want them in, not the order readdir found them.
-const ORDER = ["/", "/faq", "/docs", "/docs/health-format", "/changelog", "/android-background-limits", "/vs/uptimerobot", "/vs/uptime-kuma", "/uptime-kuma-on-android", "/wireguard-server-monitoring", "/homelab-monitoring-on-android"]
+const ORDER = [
+  "/",
+  "/guides",
+  "/faq",
+  "/docs",
+  "/docs/health-format",
+  "/changelog",
+  "/android-background-limits",
+  "/vs/uptimerobot",
+  "/vs/uptime-kuma",
+  "/vs/pagerduty",
+  "/vs/ntfy-gotify",
+  "/uptime-kuma-on-android",
+  "/prometheus-alertmanager-android",
+  "/homelab-monitoring-on-android",
+  "/wireguard-server-monitoring",
+  "/monitor-pihole-adguard-android",
+  "/monitor-website-changes-android",
+  "/urgent-email-alarm-android",
+  "/ssl-certificate-expiry-monitor-android",
+]
 const missing = ORDER.filter((p) => !pages.some((x) => x.path === p))
 if (missing.length) throw new Error(`no Markdown for ${missing.join(", ")}`)
 const extra = pages.filter((p) => !ORDER.includes(p.path))
@@ -187,7 +207,7 @@ Every page below is also served as Markdown at the address listed, and a request
 
 ## Pages
 
-${["/", "/faq", "/docs"].map(entry).join("\n")}
+${["/", "/guides", "/faq", "/docs"].map(entry).join("\n")}
 
 ## Reference
 
@@ -197,11 +217,22 @@ ${["/docs/health-format", "/android-background-limits", "/changelog"].map(entry)
 
 ## Comparisons
 
-${["/vs/uptimerobot", "/vs/uptime-kuma"].map(entry).join("\n")}
+${["/vs/uptimerobot", "/vs/uptime-kuma", "/vs/pagerduty", "/vs/ntfy-gotify"].map(entry).join("\n")}
 
 ## Guides
 
-${["/uptime-kuma-on-android", "/wireguard-server-monitoring", "/homelab-monitoring-on-android"].map(entry).join("\n")}
+${[
+  "/uptime-kuma-on-android",
+  "/prometheus-alertmanager-android",
+  "/homelab-monitoring-on-android",
+  "/wireguard-server-monitoring",
+  "/monitor-pihole-adguard-android",
+  "/monitor-website-changes-android",
+  "/urgent-email-alarm-android",
+  "/ssl-certificate-expiry-monitor-android",
+]
+  .map(entry)
+  .join("\n")}
 
 ## Getting it
 

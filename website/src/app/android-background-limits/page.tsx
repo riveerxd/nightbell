@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
 import { Serif } from "@/components/site/section"
-import { SITE_URL } from "@/lib/site"
 import { pageMeta } from "@/lib/seo"
+import { breadcrumbLd, guideArticle } from "@/lib/structured"
 
 import { Block, JsonLd, PageActions, PageHero, Prose, Related } from "../vs/_kit"
 import { Cadence } from "./cadence"
@@ -15,29 +15,28 @@ const DESCRIPTION =
 
 export const metadata: Metadata = pageMeta({ path: "/android-background-limits", title: TITLE, description: DESCRIPTION })
 
-const abs = (p: string) => new URL(p, SITE_URL).href
-
-const ARTICLE = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": abs("/android-background-limits#article"),
+const ARTICLE = guideArticle({
+  path: "/android-background-limits",
   headline: "Why Android will not check anything more often than every fifteen minutes",
   description:
     "Android clamps PeriodicWorkRequest to a fifteen minute floor, and it is a floor rather than an interval. What that means for uptime monitoring on a phone, what a foreground service buys, and what it costs.",
-  inLanguage: "en",
   proficiencyLevel: "Beginner",
   dependencies: "Android 8.0 and later",
-  author: { "@id": abs("/#author") },
-  publisher: { "@id": abs("/#author") },
-  about: { "@id": abs("/#app") },
-  isAccessibleForFree: true,
-  license: "https://www.apache.org/licenses/LICENSE-2.0",
-}
+  datePublished: "2026-10-12",
+  dateModified: "2026-11-30",
+})
+
+const CRUMBS = breadcrumbLd([
+  { name: "Nightbell", path: "/" },
+  { name: "Guides", path: "/guides" },
+  { name: "Android background limits", path: "/android-background-limits" },
+])
 
 export default function Page() {
   return (
     <>
       <JsonLd data={ARTICLE} />
+      <JsonLd data={CRUMBS} />
       <Nav />
       <main id="main">
         <PageHero

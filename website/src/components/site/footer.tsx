@@ -17,15 +17,28 @@ const COLUMNS = [
   {
     title: "Learn",
     links: [
+      { href: "/guides", label: "All guides & comparisons" },
       { href: "/docs", label: "Documentation" },
       { href: "/docs/health-format", label: "Health report format" },
       { href: "/faq", label: "FAQ" },
       { href: "/android-background-limits", label: "Android background limits" },
       { href: "/vs/uptimerobot", label: "Nightbell vs UptimeRobot" },
       { href: "/vs/uptime-kuma", label: "Nightbell vs Uptime Kuma" },
+      { href: "/vs/pagerduty", label: "Nightbell vs PagerDuty" },
+      { href: "/vs/ntfy-gotify", label: "Nightbell vs ntfy & Gotify" },
+    ],
+  },
+  {
+    title: "Guides",
+    links: [
       { href: "/uptime-kuma-on-android", label: "Uptime Kuma on Android" },
-      { href: "/wireguard-server-monitoring", label: "Watching a WireGuard server" },
+      { href: "/prometheus-alertmanager-android", label: "Prometheus & Alertmanager" },
       { href: "/homelab-monitoring-on-android", label: "Homelab monitoring" },
+      { href: "/wireguard-server-monitoring", label: "WireGuard monitoring" },
+      { href: "/monitor-pihole-adguard-android", label: "Pi-hole & AdGuard DNS" },
+      { href: "/monitor-website-changes-android", label: "Monitor website changes" },
+      { href: "/urgent-email-alarm-android", label: "IMAP mailbox alerts" },
+      { href: "/ssl-certificate-expiry-monitor-android", label: "SSL certificate expiry" },
     ],
   },
   {
@@ -35,11 +48,6 @@ const COLUMNS = [
       { href: "/changelog", label: "Changelog" },
       { href: REPO.reference, label: "Reference docs", external: true },
       { href: REPO.license, label: "Licence, Apache 2.0", external: true },
-    ],
-  },
-  {
-    title: "Contact",
-    links: [
       { href: REPO.bugReport, label: "Report a bug", external: true },
       { href: REPO.featureRequest, label: "Request a feature", external: true },
       { href: `https://github.com/${REPO.owner}`, label: "The person who built it", external: true },

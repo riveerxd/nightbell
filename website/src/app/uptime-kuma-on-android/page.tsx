@@ -4,8 +4,8 @@ import Link from "next/link"
 import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
 import { Serif } from "@/components/site/section"
-import { SITE_URL } from "@/lib/site"
 import { pageMeta } from "@/lib/seo"
+import { breadcrumbLd, guideArticle } from "@/lib/structured"
 
 import {
   Block,
@@ -30,22 +30,21 @@ const DESCRIPTION =
 
 export const metadata: Metadata = pageMeta({ path: "/uptime-kuma-on-android", title: TITLE, description: DESCRIPTION })
 
-const abs = (p: string) => new URL(p, SITE_URL).href
-
-const ARTICLE = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": abs("/uptime-kuma-on-android#article"),
+const ARTICLE = guideArticle({
+  path: "/uptime-kuma-on-android",
   headline: "Uptime Kuma on Android, read off its /metrics page",
   description: DESCRIPTION,
-  inLanguage: "en",
   dependencies: "Uptime Kuma 2.5 and Android 8.0 or later",
-  author: { "@id": abs("/#author") },
-  publisher: { "@id": abs("/#author") },
-  about: { "@id": abs("/#app") },
-  isAccessibleForFree: true,
-  license: "https://www.apache.org/licenses/LICENSE-2.0",
-}
+  datePublished: "2026-11-09",
+  dateModified: "2026-11-30",
+  image: "/screens/kuma-alarm.webp",
+})
+
+const CRUMBS = breadcrumbLd([
+  { name: "Nightbell", path: "/" },
+  { name: "Guides", path: "/guides" },
+  { name: "Uptime Kuma on Android", path: "/uptime-kuma-on-android" },
+])
 
 // Kuma 2.5.9's own output, from the run the screenshots were taken in. The label
 // order is Kuma's; Nightbell sorts them when it quotes a series back.
@@ -89,6 +88,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={ARTICLE} />
+      <JsonLd data={CRUMBS} />
       <JsonLd data={faqLd("/uptime-kuma-on-android#questions", QUESTIONS)} />
       <Nav />
       <main id="main">

@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
-import { MousePointer2 } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, MousePointer2 } from "lucide-react"
 import { AnimatePresence, motion, useInView } from "motion/react"
 import { siGithub, siPrometheus, type SimpleIcon } from "simple-icons"
 
@@ -479,6 +480,7 @@ type Kind = {
   chips?: string[][]
   /** the chip the demo is judging by */
   lit?: string
+  guides?: { href: string; label: string }[]
   demo: ReactNode
 }
 
@@ -489,6 +491,7 @@ const KINDS: Kind[] = [
     cost: "cheapest",
     body: "Hit a URL, assert on the status code. A refused connection reports no response and no latency rather than inventing a zero.",
     chips: [["exact code", "any 2xx", "a range", "any response at all"]],
+    guides: [{ href: "/ssl-certificate-expiry-monitor-android", label: "SSL certificate expiry guide" }],
     demo: <StatusDemo />,
     lit: "any 2xx",
   },
@@ -501,6 +504,7 @@ const KINDS: Kind[] = [
       ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"],
       ["contains", "does not contain", "exactly equals", "matches regex", "JSON field equals", "JSON field exists"],
     ],
+    guides: [{ href: "/vs/uptimerobot", label: "Against a hosted monitor" }],
     demo: <JsonDemo />,
   },
   {
@@ -509,6 +513,7 @@ const KINDS: Kind[] = [
     cost: "heaviest",
     body: "Loads the real page in a WebView and watches the nodes you tapped. Every node is read from the same page load, and the alert names the one that broke.",
     chips: [["element exists", "element is gone", "text equals", "text contains", "text unchanged", "or an attribute instead of text"]],
+    guides: [{ href: "/monitor-website-changes-android", label: "Monitor website changes guide" }],
     demo: <ElementDemo />,
   },
   {
@@ -517,6 +522,7 @@ const KINDS: Kind[] = [
     cost: "activity",
     body: "Five tracks of what happens on one repository, each switched on separately. A rate limit is never an outage; a 404 or a dead network is.",
     chips: [["stars", "issues and pull requests", "comments", "releases", "downloads"]],
+    guides: [{ href: "/docs#a-github-repository", label: "Repository tracks in docs" }],
     demo: <GitHubDemo />,
   },
   {
@@ -525,6 +531,10 @@ const KINDS: Kind[] = [
     cost: "metrics",
     body: "A metrics endpoint, a PromQL query or an Alertmanager. One kind, because the three differ only in the URL and how the answer is read.",
     chips: [["above", "at least", "below", "at most", "equals", "not equal"]],
+    guides: [
+      { href: "/prometheus-alertmanager-android", label: "Alertmanager guide" },
+      { href: "/uptime-kuma-on-android", label: "Uptime Kuma /metrics" },
+    ],
     demo: <PrometheusDemo />,
   },
   {
@@ -533,6 +543,7 @@ const KINDS: Kind[] = [
     cost: "your rules",
     body: "Reads a report your service writes about itself. The verdict pages; each part brings the rule that decided it, what it measured and what it saw. A part that is down on purpose can be marked expected, and pages again when it changes.",
     chips: [["up", "degraded", "down"], ["none", "headers", "basic", "single sign-on"]],
+    guides: [{ href: "/docs/health-format", label: "Health report format" }],
     demo: <HealthDemo />,
   },
   {
@@ -541,6 +552,7 @@ const KINDS: Kind[] = [
     cost: "the host",
     body: "ICMP echo to an IPv4 or IPv6 address or a name, with no root. Some replies lost is degraded, none back is down, and it reports the fastest, average and slowest reply.",
     chips: [["1 to 10 packets", "IPv4", "IPv6", "either"]],
+    guides: [{ href: "/homelab-monitoring-on-android", label: "Homelab monitoring guide" }],
     demo: <PingDemo />,
   },
   {
@@ -549,6 +561,7 @@ const KINDS: Kind[] = [
     cost: "one port",
     body: "Connects to one port and hangs up, nothing sent. Refused, timed out and no route each say so. Next to a ping on the same host, the app says whether the network or the service is down.",
     chips: [["22 SSH", "443 HTTPS", "3306 MySQL", "5432 Postgres", "any port"]],
+    guides: [{ href: "/homelab-monitoring-on-android", label: "Homelab monitoring guide" }],
     demo: <PortDemo />,
   },
   {
@@ -557,6 +570,10 @@ const KINDS: Kind[] = [
     cost: "one datagram",
     body: "Sends the service a real request and checks the reply: a DNS answer, the time from NTP, an SNMP value. A closed port is down at once. Services that never reply get silent mode, which waits for a refusal and pings the host.",
     chips: [["DNS", "NTP", "STUN", "SNMP", "SIP", "HTTP/3", "game servers", "your own bytes", "silent"]],
+    guides: [
+      { href: "/wireguard-server-monitoring", label: "WireGuard guide" },
+      { href: "/monitor-pihole-adguard-android", label: "Pi-hole & AdGuard DNS" },
+    ],
     demo: <UdpDemo />,
   },
   {
@@ -565,6 +582,7 @@ const KINDS: Kind[] = [
     cost: "what arrived",
     body: "Signs in to an IMAP folder and tells you what arrived, louder for the senders or subjects you name. Setup finds the server from the address and lists the folders to pick from. Nothing is ever marked read, and a mail server that stops answering is an outage.",
     chips: [["TLS", "STARTTLS"], ["every message", "sender has", "subject has", "skip read"]],
+    guides: [{ href: "/urgent-email-alarm-android", label: "IMAP mailbox guide" }],
     demo: <MailDemo />,
   },
 ]
@@ -640,7 +658,7 @@ export function Checks() {
             role="tabpanel"
             id={`${base}-panel`}
             aria-labelledby={`${base}-tab-${k.id}`}
-            className="bg-surface shadow-elev-2 relative overflow-hidden rounded-[1.75rem] p-9 xl:p-10"
+            className="bg-surface shadow-elev-2 relative h-[29rem] overflow-hidden rounded-[1.75rem] p-9 xl:p-10"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -651,9 +669,25 @@ export function Checks() {
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 className="grid h-full grid-cols-2 gap-10 xl:gap-14"
               >
-                <div>
-                  <p className="text-xl leading-relaxed text-pretty">{k.body}</p>
-                  {k.chips?.map((c, i) => <Chips key={i} items={c} lit={k.lit} className={i ? "mt-2" : "mt-6"} />)}
+                <div className="flex flex-col justify-between gap-4">
+                  <div>
+                    <p className="text-xl leading-relaxed text-pretty">{k.body}</p>
+                    {k.chips?.map((c, i) => <Chips key={i} items={c} lit={k.lit} className={i ? "mt-2" : "mt-5"} />)}
+                  </div>
+                  {k.guides && (
+                    <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2">
+                      {k.guides.map((g) => (
+                        <Link
+                          key={g.href}
+                          href={g.href}
+                          className="text-brand hover:text-foreground inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-200"
+                        >
+                          {g.label}
+                          <ArrowRight className="size-3.5" aria-hidden />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="flex min-w-0 flex-col justify-center">{k.demo}</div>
               </motion.div>
@@ -668,6 +702,20 @@ export function Checks() {
               <h3 className="display mt-2 text-[clamp(2.4rem,9vw,4rem)]">{kind.name}</h3>
               <p className="text-muted-foreground mt-4 text-lg leading-relaxed">{kind.body}</p>
               {kind.chips?.map((c, i) => <Chips key={i} items={c} lit={kind.lit} className={i ? "mt-2" : "mt-6"} />)}
+              {kind.guides && (
+                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                  {kind.guides.map((g) => (
+                    <Link
+                      key={g.href}
+                      href={g.href}
+                      className="text-brand hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold transition-colors duration-200"
+                    >
+                      {g.label}
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  ))}
+                </div>
+              )}
               <div data-md="skip" className="mt-8">
                 {/* every kind on a phone is the app's own screen with the demo in front of it */}
                 {SHOTS[kind.id] ? (

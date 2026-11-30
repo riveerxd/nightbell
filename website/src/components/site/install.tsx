@@ -76,12 +76,6 @@ const CHANNEL_ROWS = [
   },
   { c: CHANNELS.github, note: "The APK, from the tag it was built at.", state: "Available now", go: "Open" },
   { c: CHANNELS.obtainium, note: "Paste the repository URL for updates without a store.", state: "Works today", go: "Copy the URL" },
-  {
-    c: CHANNELS.izzyondroid,
-    note: "Not submitted. It was meant to be the fast route and F-Droid proper landed first.",
-    state: "Not yet",
-    go: null,
-  },
 ]
 
 export function Install() {

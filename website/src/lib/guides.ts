@@ -1,0 +1,167 @@
+export type GuideCluster = "homelab" | "devops" | "personal" | "compare"
+
+export interface GuideEntry {
+  path: string
+  title: string
+  shortTitle: string
+  summary: string
+  cluster: GuideCluster
+  kind: "Guide" | "Comparison" | "Platform"
+  monitorKind: string
+  datePublished: string
+  dateModified: string
+}
+
+export const CLUSTERS: { id: "all" | GuideCluster; label: string; note: string }[] = [
+  { id: "all", label: "All", note: "Every guide, comparison and platform note." },
+  { id: "homelab", label: "Self-hosted & homelab", note: "Uptime Kuma, WireGuard, Pi-hole and LAN services." },
+  { id: "devops", label: "DevOps & alerting", note: "Prometheus, Alertmanager, TLS certificates and Android limits." },
+  { id: "personal", label: "Pages & mail", note: "Watching a web page element or an IMAP inbox from your phone." },
+  { id: "compare", label: "Comparisons", note: "Where Nightbell stops and hosted or push tools take over." },
+]
+
+export const GUIDES: GuideEntry[] = [
+  {
+    path: "/uptime-kuma-on-android",
+    title: "Uptime Kuma on Android, with an alarm that wakes you",
+    shortTitle: "Uptime Kuma on Android",
+    summary: "Read Kuma's /metrics endpoint on a schedule and turn any red monitor into a full-screen alarm.",
+    cluster: "homelab",
+    kind: "Guide",
+    monitorKind: "Prometheus",
+    datePublished: "2026-11-09",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/homelab-monitoring-on-android",
+    title: "Homelab monitoring from an Android phone, no server",
+    shortTitle: "Homelab monitoring",
+    summary: "Ping, SSH, DNS and web UIs with self-signed certificates, checked from your phone, plus what changes away from home.",
+    cluster: "homelab",
+    kind: "Guide",
+    monitorKind: "Ping, TCP, HTTP",
+    datePublished: "2026-11-09",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/wireguard-server-monitoring",
+    title: "Monitoring a WireGuard server from an Android phone",
+    shortTitle: "WireGuard server monitoring",
+    summary: "WireGuard drops unauthenticated packets silently. Silent UDP mode reads ICMP port refusals and falls back to ping.",
+    cluster: "homelab",
+    kind: "Guide",
+    monitorKind: "UDP port",
+    datePublished: "2026-11-09",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/monitor-pihole-adguard-android",
+    title: "Monitor Pi-hole and AdGuard Home from Android",
+    shortTitle: "Pi-hole & AdGuard DNS",
+    summary: "Send a real DNS query on UDP port 53 to verify NOERROR resolution, alongside a check on the admin web UI.",
+    cluster: "homelab",
+    kind: "Guide",
+    monitorKind: "UDP DNS",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/prometheus-alertmanager-android",
+    title: "Prometheus and Alertmanager alarms on Android",
+    shortTitle: "Prometheus & Alertmanager",
+    summary: "Poll Alertmanager /api/v2/alerts, a PromQL query or an exporter directly from Android and wake through Do Not Disturb.",
+    cluster: "devops",
+    kind: "Guide",
+    monitorKind: "Prometheus",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/ssl-certificate-expiry-monitor-android",
+    title: "SSL certificate expiry monitoring on Android",
+    shortTitle: "SSL certificate expiry",
+    summary: "Track TLS certificate expiry days on every HTTPS monitor, plus pinned keys and custom CAs for private servers.",
+    cluster: "devops",
+    kind: "Guide",
+    monitorKind: "HTTPS & TLS",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/android-background-limits",
+    title: "Android background execution limits: the 15 minute floor",
+    shortTitle: "Android 15 minute floor",
+    summary: "Why WorkManager clamps background checks to 15 minutes or later, and what strict foreground monitoring buys and costs.",
+    cluster: "devops",
+    kind: "Platform",
+    monitorKind: "Cadence",
+    datePublished: "2026-10-12",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/monitor-website-changes-android",
+    title: "Monitor website changes on Android, open source",
+    shortTitle: "Monitor website changes",
+    summary: "Tap any element in a real WebView, pass cookie banners once, and watch text or attributes with data saver on.",
+    cluster: "personal",
+    kind: "Guide",
+    monitorKind: "Page element",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/urgent-email-alarm-android",
+    title: "IMAP mailbox alerts on Android for senders that matter",
+    shortTitle: "IMAP mailbox alerts",
+    summary: "Check an IMAP folder read-only without marking mail read, route named senders to a louder alert channel, and catch server outages.",
+    cluster: "personal",
+    kind: "Guide",
+    monitorKind: "Mailbox",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/vs/uptimerobot",
+    title: "Nightbell vs UptimeRobot: an open source alternative",
+    shortTitle: "Nightbell vs UptimeRobot",
+    summary: "Hosted probes watch while your phone is off. Nightbell needs no account and rings with a local full-screen alarm.",
+    cluster: "compare",
+    kind: "Comparison",
+    monitorKind: "Hosted",
+    datePublished: "2026-10-12",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/vs/uptime-kuma",
+    title: "Nightbell vs Uptime Kuma, and why to run both",
+    shortTitle: "Nightbell vs Uptime Kuma",
+    summary: "Uptime Kuma keeps the history and status page. A phone on another network catches the outage when Kuma itself goes down.",
+    cluster: "compare",
+    kind: "Comparison",
+    monitorKind: "Self-hosted",
+    datePublished: "2026-10-12",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/vs/pagerduty",
+    title: "Nightbell vs PagerDuty for solo developers",
+    shortTitle: "Nightbell vs PagerDuty",
+    summary: "PagerDuty coordinates on-call teams and escalation schedules. Nightbell is a free personal pager on Android with no server.",
+    cluster: "compare",
+    kind: "Comparison",
+    monitorKind: "On-call",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+  {
+    path: "/vs/ntfy-gotify",
+    title: "Nightbell vs ntfy and Gotify, and using them together",
+    shortTitle: "Nightbell vs ntfy & Gotify",
+    summary: "ntfy and Gotify relay push messages from a server. Nightbell checks on the phone itself and can also post to both.",
+    cluster: "compare",
+    kind: "Comparison",
+    monitorKind: "Push & webhooks",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+  },
+]

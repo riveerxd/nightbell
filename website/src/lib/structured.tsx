@@ -28,6 +28,13 @@ export const softwareApplication = {
   codeRepository: REPO.url,
   programmingLanguage: "Kotlin",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  screenshot: [
+    abs("/screens/monitors.webp"),
+    abs("/screens/urgent-alarm.webp"),
+    abs("/screens/detail-prometheus.webp"),
+    abs("/screens/homelab-dashboard.webp"),
+    abs("/screens/grants-setup.webp"),
+  ],
   featureList: [
     "HTTP status checks with exact, any 2xx, range and any-response matching",
     "Request and response monitors with custom method, headers, body and body assertions",
@@ -91,17 +98,25 @@ export const docsArticle = ({
   headline,
   description,
   sections,
+  datePublished = "2026-10-12",
+  dateModified = "2026-11-30",
 }: {
   path: string
   headline: string
   description: string
   sections: { text: string; id: string }[]
+  datePublished?: string
+  dateModified?: string
 }) => ({
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "@id": abs(`${path}#article`),
+  mainEntityOfPage: { "@type": "WebPage", "@id": abs(path) },
   headline,
   description,
+  image: abs(SEO.ogImage),
+  datePublished,
+  dateModified,
   inLanguage: "en",
   dependencies: `Android ${RELEASE.minAndroid} and later`,
   version: RELEASE.version,
@@ -111,6 +126,87 @@ export const docsArticle = ({
   isAccessibleForFree: true,
   license: "https://www.apache.org/licenses/LICENSE-2.0",
   hasPart: sections.map((s) => ({ "@type": "WebPageElement", name: s.text, url: abs(`${path}#${s.id}`) })),
+})
+
+export const guideArticle = ({
+  path,
+  headline,
+  description,
+  datePublished,
+  dateModified,
+  dependencies = `Android ${RELEASE.minAndroid} or later`,
+  proficiencyLevel,
+  image = SEO.ogImage,
+}: {
+  path: string
+  headline: string
+  description: string
+  datePublished: string
+  dateModified: string
+  dependencies?: string
+  proficiencyLevel?: string
+  image?: string
+}) => ({
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": abs(`${path}#article`),
+  mainEntityOfPage: { "@type": "WebPage", "@id": abs(path) },
+  headline,
+  description,
+  image: abs(image),
+  datePublished,
+  dateModified,
+  inLanguage: "en",
+  ...(proficiencyLevel && { proficiencyLevel }),
+  dependencies,
+  author: { "@id": abs("/#author") },
+  publisher: { "@id": abs("/#author") },
+  about: { "@id": abs("/#app") },
+  isAccessibleForFree: true,
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+})
+
+export const comparisonArticle = ({
+  path,
+  headline,
+  description,
+  datePublished,
+  dateModified,
+  image = SEO.ogImage,
+}: {
+  path: string
+  headline: string
+  description: string
+  datePublished: string
+  dateModified: string
+  image?: string
+}) => ({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": abs(`${path}#article`),
+  mainEntityOfPage: { "@type": "WebPage", "@id": abs(path) },
+  headline,
+  description,
+  image: abs(image),
+  datePublished,
+  dateModified,
+  inLanguage: "en",
+  author: { "@id": abs("/#author") },
+  publisher: { "@id": abs("/#author") },
+  about: { "@id": abs("/#app") },
+  isAccessibleForFree: true,
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+})
+
+export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: item.name,
+    item: item.path === "/" ? SITE_URL : abs(item.path),
+  })),
 })
 
 export function JsonLd({ data }: { data: object }) {

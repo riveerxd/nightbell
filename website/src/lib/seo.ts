@@ -24,12 +24,27 @@ export function pageMeta({
   title,
   description,
   video = false,
+  ogImage = SEO.ogImage,
+  ogImageAlt = SEO.ogImageAlt,
 }: {
   path: string
   title: string
   description: string
   video?: boolean
+  ogImage?: string
+  ogImageAlt?: string
 }): Metadata {
+  const shareImage =
+    ogImage === SEO.ogImage && ogImageAlt === SEO.ogImageAlt
+      ? image
+      : {
+          url: ogImage,
+          secureUrl: SITE_URL + ogImage,
+          type: ogImage.endsWith(".webp") ? "image/webp" : ogImage.endsWith(".png") ? "image/png" : "image/jpeg",
+          width: SEO.ogImageWidth,
+          height: SEO.ogImageHeight,
+          alt: ogImageAlt,
+        }
   return {
     title: { absolute: title },
     description,
@@ -42,7 +57,7 @@ export function pageMeta({
       description,
       url: path,
       locale: "en_GB",
-      images: [image],
+      images: [shareImage],
       ...(video && {
         videos: [{ url: MEDIA.promoFile, secureUrl: MEDIA.promoFile, type: "video/mp4", width: 1920, height: 1080 }],
       }),
@@ -51,7 +66,7 @@ export function pageMeta({
       card: "summary_large_image",
       title,
       description,
-      images: [{ url: SEO.ogImage, alt: SEO.ogImageAlt }],
+      images: [{ url: shareImage.url, alt: shareImage.alt }],
     },
   }
 }

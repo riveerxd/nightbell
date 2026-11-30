@@ -16,6 +16,7 @@ import { GitHubIcon, Mark } from "./mark"
 const LINKS = [
   { href: "/#how", label: "How it works" },
   { href: "/#urgent", label: "Alerts" },
+  { href: "/guides", label: "Guides" },
   { href: "/#install", label: "Install" },
   { href: "/faq", label: "FAQ" },
   { href: "/docs", label: "Docs" },
