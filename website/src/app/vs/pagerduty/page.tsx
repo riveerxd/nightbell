@@ -26,7 +26,13 @@ const TITLE = "Nightbell vs PagerDuty for solo developers"
 const DESCRIPTION =
   "PagerDuty coordinates on-call teams, rotations and escalation chains. Nightbell is a free open-source personal pager on Android with no server, no account and a full-screen alarm."
 
-export const metadata: Metadata = pageMeta({ path: "/vs/pagerduty", title: TITLE, description: DESCRIPTION })
+export const metadata: Metadata = pageMeta({
+  path: "/vs/pagerduty",
+  title: TITLE,
+  description: DESCRIPTION,
+  ogImage: "/media/og-vs-pagerduty.jpg",
+  ogImageAlt: "Nightbell vs PagerDuty: an on-call pager with no seat or bill.",
+})
 
 const ARTICLE = comparisonArticle({
   path: "/vs/pagerduty",

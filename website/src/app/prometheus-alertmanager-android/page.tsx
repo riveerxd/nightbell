@@ -31,6 +31,8 @@ export const metadata: Metadata = pageMeta({
   path: "/prometheus-alertmanager-android",
   title: TITLE,
   description: DESCRIPTION,
+  ogImage: "/media/og-alertmanager.jpg",
+  ogImageAlt: "Prometheus and Alertmanager alarms on Android in Nightbell.",
 })
 
 const ARTICLE = guideArticle({

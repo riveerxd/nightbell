@@ -25,7 +25,13 @@ const TITLE = "Homelab monitoring from an Android phone, no server"
 const DESCRIPTION =
   "Ping, SSH, DNS and web UIs with self-signed certificates, checked from the phone on your Wi-Fi. And what happens to those checks when you leave the house."
 
-export const metadata: Metadata = pageMeta({ path: "/homelab-monitoring-on-android", title: TITLE, description: DESCRIPTION })
+export const metadata: Metadata = pageMeta({
+  path: "/homelab-monitoring-on-android",
+  title: TITLE,
+  description: DESCRIPTION,
+  ogImage: "/media/og-homelab.jpg",
+  ogImageAlt: "Homelab monitoring on Android without a second server in Nightbell.",
+})
 
 const ARTICLE = guideArticle({
   path: "/homelab-monitoring-on-android",

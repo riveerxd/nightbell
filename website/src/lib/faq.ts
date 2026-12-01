@@ -77,7 +77,7 @@ export const faqs: Faq[] = [
   {
     q: 'Will the alarm really get through Do Not Disturb?',
     group: 'using',
-    a: 'Once you grant Do Not Disturb access, yes: urgent alerts go to a dedicated DND bypassing alarm channel. One thing to know first, because it is the current known bug rather than a feature: quiet hours still suppress urgent pages unless you turn on the bypass. That default is wrong and is the next thing on my list, with a migration rather than a flipped constant.',
+    a: 'Once you grant Do Not Disturb access, yes: urgent alerts go to a dedicated DND bypassing alarm channel. Quiet hours silence ordinary monitors overnight while letting urgent monitors break through by default, and there is a separate toggle under Quiet hours if you want urgent monitors silenced overnight as well.',
   },
   {
     q: 'What does it do to my battery?',

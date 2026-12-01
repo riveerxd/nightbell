@@ -30,6 +30,8 @@ export const metadata: Metadata = pageMeta({
   path: "/monitor-website-changes-android",
   title: TITLE,
   description: DESCRIPTION,
+  ogImage: "/media/og-website-changes.jpg",
+  ogImageAlt: "Watch one element on any real web page from Android in Nightbell.",
 })
 
 const ARTICLE = guideArticle({

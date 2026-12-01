@@ -27,7 +27,13 @@ const TITLE = "Monitoring a WireGuard server from an Android phone"
 const DESCRIPTION =
   "WireGuard ignores packets it cannot authenticate, so a port check that waits for a reply calls a healthy server dead. What to check instead, and what it still misses."
 
-export const metadata: Metadata = pageMeta({ path: "/wireguard-server-monitoring", title: TITLE, description: DESCRIPTION })
+export const metadata: Metadata = pageMeta({
+  path: "/wireguard-server-monitoring",
+  title: TITLE,
+  description: DESCRIPTION,
+  ogImage: "/media/og-wireguard.jpg",
+  ogImageAlt: "WireGuard server monitoring from your Android phone in Nightbell.",
+})
 
 const ARTICLE = guideArticle({
   path: "/wireguard-server-monitoring",

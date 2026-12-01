@@ -28,7 +28,13 @@ const TITLE = "Uptime Kuma on Android, with an alarm that wakes you"
 const DESCRIPTION =
   "Uptime Kuma already lists every monitor's state at /metrics. Point Nightbell at it and a monitor going down in Kuma becomes a full-screen alarm on your phone."
 
-export const metadata: Metadata = pageMeta({ path: "/uptime-kuma-on-android", title: TITLE, description: DESCRIPTION })
+export const metadata: Metadata = pageMeta({
+  path: "/uptime-kuma-on-android",
+  title: TITLE,
+  description: DESCRIPTION,
+  ogImage: "/media/og-uptime-kuma.jpg",
+  ogImageAlt: "Uptime Kuma on Android, with a real 3am alarm in Nightbell.",
+})
 
 const ARTICLE = guideArticle({
   path: "/uptime-kuma-on-android",

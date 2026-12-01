@@ -753,7 +753,8 @@ alert policy) or overrides it:
 | Cooldown | 10 min | 0 to 240 |
 | Keep reminding me (repeat while down) | off, every 30 min | 5 to 720 |
 | Quiet hours ("Silence overnight") | off, 22:00 to 07:00 | wraps past midnight |
-| Still notify, but silently | off | quiet hours bypass |
+| Still wake for urgent monitors | on | lets urgent monitors fire during quiet hours |
+| Still notify, but silently | off | posts ordinary alerts silently during quiet hours |
 
 Tapping a haptic style plays it immediately so you can feel it before you trust
 it, and **Send a test alert** posts one. The master switch is **All alerts**, the
@@ -796,10 +797,10 @@ made per vibration style and ringer mode.
 Acknowledging stops the repeats **for that outage only**. The monitor stays red,
 the ordinary down notification stays where it was, and recovery re-arms the
 loop, so the *next* outage shouts again. Urgent overrides cooldown and the
-repeat toggle, that is the point, but still honours the master switch, the
-per-monitor alert switch, mute, a pause, the failure threshold and quiet hours.
-The one exception is quiet hours with **Still notify, but silently** on: that
-bypass lets an urgent page through.
+repeat toggle, that is the point, and breaks through quiet hours by default
+unless **Still wake for urgent monitors** is switched off. It still honours the
+master switch, the per-monitor alert switch, mute, a pause and the failure
+threshold.
 
 The whole state machine is `domain/UrgentAlerts.kt`: pure, and exhaustively
 tested.
