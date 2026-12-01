@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "3.25.1",
-  "versionCode": 55,
-  "tag": "v3.25.1",
-  "url": "https://nightbell.app/changelog#v3.25.1",
-  "notes": "Nightbell 3.25.1",
-  "apkUrl": "https://github.com/riveerxd/nightbell/releases/download/v3.25.1/Nightbell-3.25.1-release.apk",
+  "version": "3.26.0",
+  "versionCode": 56,
+  "tag": "v3.26.0",
+  "url": "https://nightbell.app/changelog#v3.26.0",
+  "notes": "Nightbell 3.26.0",
+  "apkUrl": "https://github.com/riveerxd/nightbell/releases/download/v3.26.0/Nightbell-3.26.0-release.apk",
   "apkSize": 2929660,
-  "apkSha256": "da5d1c458dd2ae9652101a34ebe07d82f84c2caa45a31fa8b422c5d5fd6fcb4d"
+  "apkSha256": "0849a28b68efe0d5a721586142a3ad6e2004ee573618985413650533084bbd35"
 }

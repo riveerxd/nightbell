@@ -1,5 +1,19 @@
 [
  {
+  "version": "3.26.0",
+  "tag": "v3.26.0",
+  "name": "Nightbell",
+  "date": "2026-12-01",
+  "title": "",
+  "body": "Urgent monitors now break through quiet hours by default, so you can silence ordinary checks overnight while still waking up for real outages. You can also test the full-screen 3am alarm in one tap and start from ready-made templates for Uptime Kuma, Prometheus Alertmanager, and Pi-hole or AdGuard DNS.\n\nExisting installs that already had quiet hours switched on without the old silent bypass keep urgent alerts quiet after upgrading, so an update will not surprise you overnight. Toggle \"Still wake for urgent monitors\" under Settings, Alerts, Quiet hours whenever you want urgent pages to break through.",
+  "url": "https://github.com/riveerxd/nightbell/releases/tag/v3.26.0",
+  "apk": {
+   "name": "Nightbell-3.26.0-release.apk",
+   "url": "https://github.com/riveerxd/nightbell/releases/download/v3.26.0/Nightbell-3.26.0-release.apk",
+   "bytes": 2929660
+  }
+ },
+ {
   "version": "3.25.1",
   "tag": "v3.25.1",
   "name": "Nightbell",

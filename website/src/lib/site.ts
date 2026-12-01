@@ -20,14 +20,14 @@ export const REPO = {
 };
 
 export const RELEASE = {
-  version: '3.25.1',
-  tag: 'v3.25.1',
-  apkName: 'Nightbell-3.25.1-release.apk',
+  version: '3.26.0',
+  tag: 'v3.26.0',
+  apkName: 'Nightbell-3.26.0-release.apk',
   apkUrl:
-    'https://github.com/riveerxd/nightbell/releases/download/v3.25.1/Nightbell-3.25.1-release.apk',
+    'https://github.com/riveerxd/nightbell/releases/download/v3.26.0/Nightbell-3.26.0-release.apk',
   apkBytes: 2929660,
-  apkSha256: 'da5d1c458dd2ae9652101a34ebe07d82f84c2caa45a31fa8b422c5d5fd6fcb4d',
-  versionCode: 55,
+  apkSha256: '0849a28b68efe0d5a721586142a3ad6e2004ee573618985413650533084bbd35',
+  versionCode: 56,
   minSdk: 26,
   minAndroid: '8.0',
   targetSdk: 36,
