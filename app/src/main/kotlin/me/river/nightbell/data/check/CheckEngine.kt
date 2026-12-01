@@ -1354,10 +1354,10 @@ class CheckEngine(
     /**
      * Whether the urgent loop is allowed to shout right now.
      *
-     * Urgent overrides cooldown and the repeat toggle — that is the feature —
-     * but it deliberately still honours the master switch, the per-monitor
-     * alert switch, mute, the failure threshold and quiet hours. Urgent means
-     * "don't let me miss it", not "ignore everything I configured".
+     * Urgent overrides cooldown and the repeat toggle, and breaks through quiet
+     * hours unless [AlertPolicy.urgentBypassesQuiet] is turned off. It still
+     * honours the master switch, the per-monitor alert switch, mute and the
+     * failure threshold.
      */
     private fun urgentEligible(
         monitor: Monitor,
@@ -1372,9 +1372,7 @@ class CheckEngine(
         if (!settings.masterAlertsEnabled) return false
         if (!policy.enabled || !policy.alertOnDown) return false
         if (after.consecutiveFailures < policy.failureThreshold.coerceAtLeast(1)) return false
-        val quiet = policy.quietHoursEnabled &&
-            AlertDecider.inQuietHours(minute, policy.quietStartMinute, policy.quietEndMinute)
-        return !quiet || policy.criticalBypassesQuiet
+        return !UrgentAlerts.quietHoursBlock(policy, minute)
     }
 
     /**

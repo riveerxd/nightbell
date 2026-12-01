@@ -221,7 +221,11 @@ fun NightbellSnapshot.withoutSecrets(): NightbellSnapshot =
  * window, and they are ignored on the way in.
  */
 fun NightbellBackup.toImportableSnapshot(): NightbellSnapshot {
-    val monitors = snapshot.monitors.map { it.migrated }
+    val monitors = snapshot.monitors.map { monitor ->
+        val base = monitor.migrated
+        val alert = base.alert.migrateQuietHours(snapshot.schema)
+        if (alert == base.alert) base else base.copy(alert = alert)
+    }
     val paused = monitors.filterNot { it.enabled }.map { it.id }.toSet()
     val runtimes = snapshot.runtimes
         // A runtime with no monitor is unreachable weight; the old install may
@@ -239,6 +243,7 @@ fun NightbellBackup.toImportableSnapshot(): NightbellSnapshot {
         // the phone it was given on, and carrying it would silence a check on a
         // phone that has made none of them.
         settings = snapshot.settings.copy(
+            defaultAlert = snapshot.settings.defaultAlert.migrateQuietHours(snapshot.schema),
             diagnosticLogEnabled = false,
             pagerSetupSilenced = false,
         ),

@@ -494,9 +494,10 @@ alone and read "Not responding" whatever had happened.
 Acknowledging stops the repeats **for that outage only**. The monitor stays red,
 the ordinary down notification stays where it was, and recovery re-arms the
 loop, so the *next* outage shouts again. Urgent overrides cooldown and the
-repeat toggle, that is the point, but still honours the master switch, the
-per-monitor alert switch, mute, the failure threshold and quiet hours. It means
-"don't let me miss it", not "ignore everything I configured".
+repeat toggle, that is the point, and breaks through quiet hours by default
+unless **Still wake for urgent monitors** is switched off. It still honours the
+master switch, the per-monitor alert switch, mute, a pause and the failure
+threshold.
 
 The whole state machine is `domain/UrgentAlerts.kt`: pure, and exhaustively
 tested.

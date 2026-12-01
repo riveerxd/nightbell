@@ -608,8 +608,17 @@ data class AlertPolicy(
     val quietHoursEnabled: Boolean = false,
     val quietStartMinute: Int = 22 * 60,
     val quietEndMinute: Int = 7 * 60,
-    /** When true, a down alert still fires during quiet hours (muted sound). */
+    /** When true, ordinary down alerts still post during quiet hours without sound or vibration. */
     val criticalBypassesQuiet: Boolean = false,
+    /**
+     * When true, URGENT monitors still fire their full alarm during quiet hours.
+     *
+     * On by default so quiet hours mute ordinary monitors overnight without
+     * silencing the few marked urgent. Policies decoded from schema 1 migrate to
+     * false when quiet hours were already on without bypass, so upgrading never
+     * wakes somebody who had configured full overnight silence.
+     */
+    val urgentBypassesQuiet: Boolean = true,
 
     // ---- degraded / latency-SLO track ---------------------------------------
     // Deliberately independent of the down track: "slow" and "broken" are
@@ -635,6 +644,16 @@ data class AlertPolicy(
             if (recoveryThreshold > 1) add("clears after $recoveryThreshold passes")
             if (alertOnDegraded) add("degraded alerts")
         }.joinToString(" · ")
+
+    /**
+     * Preserves pre-schema-2 quiet hours behaviour for installs that already had
+     * overnight silence switched on without the bypass.
+     */
+    fun migrateQuietHours(fromSchema: Int): AlertPolicy {
+        if (fromSchema >= 2) return this
+        if (!quietHoursEnabled || criticalBypassesQuiet) return this
+        return copy(urgentBypassesQuiet = false)
+    }
 }
 
 @OptIn(ExperimentalSerializationApi::class)

@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,13 +87,14 @@ fun UrgentAlertScreen(
     onRecheck: () -> Unit,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
+    preview: Boolean = false,
 ) {
     when (variant) {
         UrgentAlertVariant.KLAXON -> Klaxon(ui, onAcknowledge, onOpen, modifier, animate)
         UrgentAlertVariant.CALL -> CallStyle(ui, onAcknowledge, onOpen, modifier, animate)
         UrgentAlertVariant.INCIDENT -> Incident(ui, onAcknowledge, onRecheck, modifier)
         UrgentAlertVariant.BEACON -> Beacon(ui, onAcknowledge, onOpen, modifier, animate)
-        UrgentAlertVariant.BRIEF -> Brief(ui, onAcknowledge, onRecheck, modifier)
+        UrgentAlertVariant.BRIEF -> Brief(ui, onAcknowledge, onRecheck, modifier, preview)
     }
 }
 
@@ -668,6 +670,7 @@ private fun Brief(
     onAcknowledge: () -> Unit,
     onRecheck: () -> Unit,
     modifier: Modifier,
+    preview: Boolean = false,
 ) {
     Column(
         modifier
@@ -771,18 +774,25 @@ private fun Brief(
                 fill = NightbellColors.Rose,
                 content = Color.White,
                 onClick = onAcknowledge,
+                modifier = Modifier.testTag("urgent-acknowledge"),
             )
-            Spacer(Modifier.height(10.dp))
-            FlatButton(
-                label = "Re-check now",
-                fill = Color.Transparent,
-                content = NightbellColors.TextPrimary,
-                border = NightbellColors.GlassStroke,
-                onClick = onRecheck,
-            )
+            if (!preview) {
+                Spacer(Modifier.height(10.dp))
+                FlatButton(
+                    label = "Re-check now",
+                    fill = Color.Transparent,
+                    content = NightbellColors.TextPrimary,
+                    border = NightbellColors.GlassStroke,
+                    onClick = onRecheck,
+                )
+            }
             Spacer(Modifier.height(12.dp))
             Text(
-                repeatFooter(ui),
+                if (preview) {
+                    "Preview only. Tap Acknowledge to silence it."
+                } else {
+                    repeatFooter(ui)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = NightbellColors.TextTertiary,
                 modifier = Modifier.fillMaxWidth(),
@@ -833,9 +843,10 @@ private fun FlatButton(
     content: Color,
     onClick: () -> Unit,
     border: Color? = null,
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(56.dp)
             .clip(RoundedCornerShape(18.dp))

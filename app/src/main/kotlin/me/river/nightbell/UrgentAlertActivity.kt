@@ -1,5 +1,6 @@
 package me.river.nightbell
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
 import me.river.nightbell.data.Nightbell
+import me.river.nightbell.data.alerts.UrgentAlarm
 import me.river.nightbell.domain.ThemeChoice
 import me.river.nightbell.ui.theme.NightbellTheme
 import me.river.nightbell.ui.urgent.UrgentAlertScreen
@@ -18,7 +20,7 @@ import me.river.nightbell.ui.urgent.UrgentAlertVariant
 /**
  * The full-screen-intent target for an URGENT page.
  *
- * This is **not** the primary surface — the heads-up notification is. Android
+ * This is **not** the primary surface: the heads-up notification is. Android
  * only hands a full-screen intent the screen while the device is locked or the
  * screen is off; unlocked, the system shows the heads-up and this activity is
  * never started. It exists for two reasons:
@@ -28,10 +30,16 @@ import me.river.nightbell.ui.urgent.UrgentAlertVariant
  *  2. A page that arrives while the phone is face-down on a nightstand should
  *     wake the screen, which is the one thing a heads-up cannot do.
  *
+ * Also launched directly in preview mode (`EXTRA_PREVIEW`) so a new user can
+ * see and hear the real 3am alarm without waiting for an outage. Preview owns
+ * its own [UrgentAlarm] instance so it never collides with a real outage.
+ *
  * [showWhenLocked]/[turnScreenOn] are set in code as well as in the manifest so
  * the behaviour is not silently lost if the manifest entry is edited.
  */
 class UrgentAlertActivity : ComponentActivity() {
+
+    private var previewAlarm: UrgentAlarm? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +48,8 @@ class UrgentAlertActivity : ComponentActivity() {
             setTurnScreenOn(true)
         }
 
+        val isPreview = intent?.getBooleanExtra(EXTRA_PREVIEW, false) ?: false
+        val playPreviewSound = intent?.getBooleanExtra(EXTRA_PLAY_SOUND, true) ?: true
         val monitorId = intent?.getStringExtra(EXTRA_MONITOR_ID).orEmpty()
         val ui = UrgentAlertUi(
             monitorName = intent?.getStringExtra(EXTRA_MONITOR_NAME).orEmpty()
@@ -55,6 +65,17 @@ class UrgentAlertActivity : ComponentActivity() {
             repeatMinutes = intent?.getIntExtra(EXTRA_REPEAT_MINUTES, 5) ?: 5,
         )
 
+        if (isPreview && playPreviewSound) {
+            val settings = Nightbell.install(applicationContext).store.snapshot.value.settings
+            previewAlarm = UrgentAlarm(applicationContext).also { alarm ->
+                alarm.start(
+                    style = settings.defaultAlert.vibrationStyle,
+                    vibrate = settings.defaultAlert.vibrate,
+                    respectRinger = settings.urgentRespectsRingerMode,
+                )
+            }
+        }
+
         setContent {
             // Pinned to dark on purpose, ignoring the user's theme choice. This
             // is a full-bleed red emergency surface that appears over a lock
@@ -64,12 +85,22 @@ class UrgentAlertActivity : ComponentActivity() {
                 UrgentAlertScreen(
                     variant = UrgentAlertVariant.BRIEF,
                     ui = ui,
+                    preview = isPreview,
                     onAcknowledge = {
-                        val graph = Nightbell.install(applicationContext)
-                        graph.appScope.launch { graph.engine.acknowledgeUrgent(monitorId) }
+                        if (isPreview) {
+                            stopPreviewAlarm()
+                        } else {
+                            val graph = Nightbell.install(applicationContext)
+                            graph.appScope.launch { graph.engine.acknowledgeUrgent(monitorId) }
+                        }
                         finish()
                     },
                     onOpen = {
+                        if (isPreview) {
+                            stopPreviewAlarm()
+                            finish()
+                            return@UrgentAlertScreen
+                        }
                         startActivity(
                             Intent(this, MainActivity::class.java).apply {
                                 action = Intent.ACTION_VIEW
@@ -83,14 +114,33 @@ class UrgentAlertActivity : ComponentActivity() {
                         finish()
                     },
                     onRecheck = {
-                        val graph = Nightbell.install(applicationContext)
-                        graph.appScope.launch { graph.engine.run(monitorId) }
+                        if (!isPreview) {
+                            val graph = Nightbell.install(applicationContext)
+                            graph.appScope.launch { graph.engine.run(monitorId) }
+                        } else {
+                            stopPreviewAlarm()
+                        }
                         finish()
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stopPreviewAlarm()
+    }
+
+    override fun onDestroy() {
+        stopPreviewAlarm()
+        super.onDestroy()
+    }
+
+    private fun stopPreviewAlarm() {
+        previewAlarm?.stop()
+        previewAlarm = null
     }
 
     companion object {
@@ -104,5 +154,21 @@ class UrgentAlertActivity : ComponentActivity() {
         const val EXTRA_REPEAT_MINUTES = "repeat_minutes"
         const val EXTRA_STATUS_CODE = "status_code"
         const val EXTRA_LATENCY_MS = "latency_ms"
+        const val EXTRA_PREVIEW = "preview"
+        const val EXTRA_PLAY_SOUND = "play_sound"
+
+        fun previewIntent(context: Context, playSound: Boolean = true): Intent =
+            Intent(context, UrgentAlertActivity::class.java).apply {
+                putExtra(EXTRA_PREVIEW, true)
+                putExtra(EXTRA_PLAY_SOUND, playSound)
+                putExtra(EXTRA_MONITOR_NAME, "Test alarm")
+                putExtra(EXTRA_HEADLINE, "This is how urgent outages wake you")
+                putExtra(EXTRA_URL, "Preview only. No monitor is down.")
+                putExtra(EXTRA_DOWN_FOR_MS, 120_000L)
+                putExtra(EXTRA_FAILED_CHECKS, 3)
+                putExtra(EXTRA_STATUS_CODE, 503)
+                putExtra(EXTRA_LATENCY_MS, 0L)
+                putExtra(EXTRA_REPEAT_MINUTES, 5)
+            }
     }
 }

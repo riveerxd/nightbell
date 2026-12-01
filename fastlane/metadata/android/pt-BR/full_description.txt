@@ -1,0 +1,40 @@
+Aponte o Nightbell para uma URL, um elemento de uma página renderizada, um
+servidor Prometheus, Uptime Kuma, um endpoint de saúde, um repositório no
+GitHub, um host por ping, porta TCP ou UDP, ou uma caixa IMAP. Ele monitora,
+gera gráficos e toca alto quando algo cai.
+
+Não existe servidor nem conta. O próprio celular faz as verificações, então
+seus tokens de API, endereços de homelab e URLs nunca saem do aparelho.
+
+Dez tipos de monitor:
+- Verificação de status: consulta HTTP ou HTTPS, checa código de resposta e
+  vencimento de certificado SSL, com suporte a certificados autoassinados.
+- Requisição e resposta: escolha método, cabeçalhos e corpo, e valide o
+  retorno por texto, igualdade, regex ou campo JSON.
+- Mudança em site / elemento da página: abre a página real em um navegador
+  embutido para acompanhar elementos DOM escolhidos com um toque.
+- Prometheus e Uptime Kuma: lê /metrics (incluindo monitor_status do Uptime
+  Kuma), executa consultas PromQL ou acompanha alertas do Alertmanager.
+- Endpoint de saúde: lê relatórios de status escritos pelo próprio serviço.
+- Repositório GitHub: estrelas, issues, pull requests, comentários,
+  releases e downloads.
+- Ping: ICMP echo em IPv4 ou IPv6, sem root.
+- Porta TCP: testa conexão direta em uma porta.
+- Porta UDP: envia consultas reais de DNS, NTP, SNMP, STUN, SIP, HTTP/3 ou
+  servidores de jogos, além do modo silencioso para WireGuard e OpenVPN.
+- Caixa de e-mail: acompanha novas mensagens via IMAP com destaque para
+  remetentes importantes.
+
+Alertas urgentes transformam o celular em um pager de plantão: tela cheia
+vermelha com alarme contínuo até você confirmar, acordando a tela bloqueada
+e atravessando o modo Não Perturbe.
+
+Encaminhe monitores individuais por proxy SOCKS5 (incluindo serviços Tor
+.onion) e envie alertas para webhooks como ntfy, Gotify, Discord, Slack,
+Telegram, Pushover ou seu próprio endpoint.
+
+O widget na tela inicial mostra primeiro o pior monitor. As configurações
+permitem ajustar limites de falha e recuperação, som, vibração, alertas
+falados, escalonamento e horário silencioso.
+
+Assinado com a chave do próprio desenvolvedor. Sem listagem na Play Store.

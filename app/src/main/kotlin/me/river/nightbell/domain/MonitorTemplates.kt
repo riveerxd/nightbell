@@ -125,6 +125,69 @@ object MonitorTemplates {
                 )
             },
         ),
+        Template(
+            id = "uptime-kuma",
+            title = "Uptime Kuma",
+            blurb = "Reads /metrics for monitor_status != 0. Pages you urgently when any Kuma check drops.",
+            apply = { draft ->
+                draft.copy(
+                    kind = MonitorKind.PROMETHEUS,
+                    prometheus = PrometheusWatch(
+                        source = PrometheusSource.METRICS,
+                        metricName = "monitor_status",
+                        // Kuma uses 1 for up, 0 for down, 2 for pending and 3 for
+                        // maintenance, so != 0 avoids waking on retries or maintenance.
+                        comparison = MetricComparison.NOT_EQUAL_TO,
+                        threshold = 0.0,
+                    ),
+                    intervalMinutes = 5,
+                    latencySloMs = 0,
+                    urgent = true,
+                    urgentRepeatMinutes = 5,
+                ).withTargets(emptyList())
+            },
+        ),
+        Template(
+            id = "alertmanager",
+            title = "Prometheus Alertmanager",
+            blurb = "Polls firing alerts from Alertmanager and pages you urgently.",
+            apply = { draft ->
+                draft.copy(
+                    kind = MonitorKind.PROMETHEUS,
+                    prometheus = PrometheusWatch(
+                        source = PrometheusSource.ALERTMANAGER,
+                        minimumSeverity = AlertSeverity.ANY,
+                        includeSilenced = false,
+                        includeInhibited = false,
+                    ),
+                    intervalMinutes = 5,
+                    latencySloMs = 0,
+                    urgent = true,
+                    urgentRepeatMinutes = 5,
+                ).withTargets(emptyList())
+            },
+        ),
+        Template(
+            id = "pihole-dns",
+            title = "Pi-hole or AdGuard DNS",
+            blurb = "Sends a real UDP DNS lookup on port 53 to make sure your resolver answers.",
+            apply = { draft ->
+                draft.copy(
+                    kind = MonitorKind.UDP_PORT,
+                    network = NetworkWatch(port = 53),
+                    udp = UdpWatch(
+                        probe = UdpProbe.DNS,
+                        dnsName = "example.com",
+                        dnsType = DnsType.A,
+                        attempts = 3,
+                    ),
+                    intervalMinutes = 5,
+                    latencySloMs = 0,
+                    urgent = true,
+                    urgentRepeatMinutes = 5,
+                ).withTargets(emptyList())
+            },
+        ),
     )
 
     fun byId(id: String): Template? = all.firstOrNull { it.id == id }

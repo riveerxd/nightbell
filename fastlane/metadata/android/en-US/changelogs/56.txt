@@ -1,0 +1,3 @@
+Urgent monitors now break through quiet hours by default, so you can silence ordinary checks overnight while still waking up for real outages. You can also test the full-screen 3am alarm in one tap and start from ready-made templates for Uptime Kuma, Prometheus Alertmanager, and Pi-hole or AdGuard DNS.
+
+Existing installs that already had quiet hours switched on without the old silent bypass keep urgent alerts quiet after upgrading, so an update will not surprise you overnight. Toggle "Still wake for urgent monitors" under Settings, Alerts, Quiet hours whenever you want urgent pages to break through.

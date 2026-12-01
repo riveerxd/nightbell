@@ -418,8 +418,21 @@ fun AlertPolicyEditor(
                             onEndChange = { onChange(policy.copy(quietEndMinute = it)) },
                         )
                         ToggleRow(
+                            title = "Still wake for urgent monitors",
+                            subtitle = if (policy.urgentBypassesQuiet) {
+                                "Urgent outages break through quiet hours with the full alarm"
+                            } else {
+                                "Urgent monitors stay silent during quiet hours too"
+                            },
+                            checked = policy.urgentBypassesQuiet,
+                            onCheckedChange = { onChange(policy.copy(urgentBypassesQuiet = it)) },
+                            icon = NightbellIcons.Warning,
+                            accent = NightbellColors.Rose,
+                            modifier = Modifier.testTag("policy-urgent-bypasses-quiet"),
+                        )
+                        ToggleRow(
                             title = "Still notify, but silently",
-                            subtitle = "Posts the alert with no sound or vibration",
+                            subtitle = "Posts ordinary alerts with no sound or vibration",
                             checked = policy.criticalBypassesQuiet,
                             onCheckedChange = { onChange(policy.copy(criticalBypassesQuiet = it)) },
                             icon = NightbellIcons.Shield,

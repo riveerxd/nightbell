@@ -120,7 +120,7 @@ data class NightbellSnapshot(
     val revision: Long = 0L,
 ) {
     companion object {
-        const val SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
     }
 }
 
@@ -592,93 +592,83 @@ class NightbellStore(
      *
      * Idempotent.
      */
-    private fun migrate(snapshot: NightbellSnapshot): NightbellSnapshot {
-        val monitors = snapshot.monitors.map { it.migrated }
-        val runtimes = scrubFakeCrashState(snapshot.runtimes)
-        val settings = retireGoogleReference(snapshot.settings)
-        val groups = pruneGroups(snapshot.groups, monitors.map { it.id }.toSet())
-        // A deleted target or monitor must not leave a queue behind that keeps
-        // being retried against nothing. Pruned on read for the same reason the
-        // groups are: deletes and imports come in through more than one door.
-        val webhookState = snapshot.webhookState.pruned(
-            targetIds = settings.webhooks.map { it.id }.toSet(),
-            monitorIds = monitors.map { it.id }.toSet(),
-        )
-        return if (monitors == snapshot.monitors &&
-            runtimes == snapshot.runtimes &&
-            settings == snapshot.settings &&
-            groups == snapshot.groups &&
-            webhookState == snapshot.webhookState
-        ) {
-            snapshot
-        } else {
-            snapshot.copy(
-                schema = NightbellSnapshot.SCHEMA_VERSION,
-                monitors = monitors,
-                runtimes = runtimes,
-                settings = settings,
-                groups = groups,
-                webhookState = webhookState,
-            )
-        }
-    }
-
-    /**
-     * Drops members no longer backed by a monitor, and memberships claimed twice.
-     *
-     * Applied on read rather than as a one-off write, like the repairs below it:
-     * an imported backup and a store hand-edited on a rooted device arrive by
-     * doors no startup task guards, and a group holding a ghost would report a
-     * monitor that cannot be shown or checked.
-     */
-    private fun pruneGroups(groups: List<MonitorGroup>, known: Set<String>): List<MonitorGroup> {
-        if (groups.isEmpty()) return groups
-        val seen = mutableSetOf<String>()
-        return groups.map { group ->
-            val members = group.memberIds.filter { it in known && seen.add(it) }
-            if (members == group.memberIds) group else group.copy(memberIds = members)
-        }
-    }
-
-    /**
-     * Moves an install that never chose a latency reference off Google's.
-     *
-     * Changing the default alone would have fixed this for new installs and for
-     * nobody else: a stored value equal to the old default is on disk because a
-     * default was written there, not because anyone picked it. Anything the user
-     * actually typed is left alone, gstatic included, because the field is theirs.
-     *
-     * Applied on read, like [scrubFakeCrashState], so it is in force from the
-     * first check of the new build rather than after a startup task that a
-     * background worker could beat to the punch.
-     */
-    private fun retireGoogleReference(settings: GlobalSettings): GlobalSettings {
-        val migrated = ConnectivityReference.migrate(settings.latencyReferenceUrl)
-        if (migrated == settings.latencyReferenceUrl) return settings
-        Diag.log(LogEvent.STORE_REPAIR, LogField.tag("what", "latency_reference_endpoint"))
-        return settings.copy(latencyReferenceUrl = migrated)
-    }
-
-    /**
-     * Erases the "Checker crashed" verdicts 1.5.0 and earlier persisted — see
-     * [LegacyCrashRepair] for what is on disk and why it all has to go.
-     *
-     * Applied on **read** so it is in force from the first moment the new build
-     * runs, with no write to schedule and no race against a worker that starts
-     * before a startup repair would have finished.
-     */
-    private fun scrubFakeCrashState(
-        runtimes: Map<String, MonitorRuntime>,
-    ): Map<String, MonitorRuntime> {
-        if (!LegacyCrashRepair.needsRepair(runtimes)) return runtimes
-        Diag.log(LogEvent.STORE_REPAIR, LogField.tag("what", "fabricated_crash_state"))
-        return LegacyCrashRepair.scrub(runtimes)
-    }
+    private fun migrate(snapshot: NightbellSnapshot): NightbellSnapshot =
+        migrateSnapshot(snapshot, logRepair = { what ->
+            Diag.log(LogEvent.STORE_REPAIR, LogField.tag("what", what))
+        })
 
     companion object {
         private const val TAG = "NightbellStore"
 
         internal val SNAPSHOT_KEY = stringPreferencesKey("snapshot_v1")
+
+        /**
+         * Pure read-time migration, exposed so JVM tests can exercise schema
+         * upgrades directly without a Context or DataStore.
+         */
+        internal fun migrateSnapshot(
+            snapshot: NightbellSnapshot,
+            logRepair: (String) -> Unit = {},
+        ): NightbellSnapshot {
+            val migratedMonitors = snapshot.monitors.map { monitor ->
+                val base = monitor.migrated
+                val alert = base.alert.migrateQuietHours(snapshot.schema)
+                if (alert == base.alert) base else base.copy(alert = alert)
+            }
+            val runtimes = if (LegacyCrashRepair.needsRepair(snapshot.runtimes)) {
+                logRepair("fabricated_crash_state")
+                LegacyCrashRepair.scrub(snapshot.runtimes)
+            } else {
+                snapshot.runtimes
+            }
+            val refMigrated = ConnectivityReference.migrate(snapshot.settings.latencyReferenceUrl)
+            val baseSettings = if (refMigrated == snapshot.settings.latencyReferenceUrl) {
+                snapshot.settings
+            } else {
+                logRepair("latency_reference_endpoint")
+                snapshot.settings.copy(latencyReferenceUrl = refMigrated)
+            }
+            val defaultAlert = baseSettings.defaultAlert.migrateQuietHours(snapshot.schema)
+            val settings = if (defaultAlert == baseSettings.defaultAlert) {
+                baseSettings
+            } else {
+                baseSettings.copy(defaultAlert = defaultAlert)
+            }
+            val knownIds = migratedMonitors.map { it.id }.toSet()
+            val groups = pruneGroupsPure(snapshot.groups, knownIds)
+            val webhookState = snapshot.webhookState.pruned(
+                targetIds = settings.webhooks.map { it.id }.toSet(),
+                monitorIds = knownIds,
+            )
+            val schemaChanged = snapshot.schema < NightbellSnapshot.SCHEMA_VERSION
+            return if (!schemaChanged &&
+                migratedMonitors == snapshot.monitors &&
+                runtimes == snapshot.runtimes &&
+                settings == snapshot.settings &&
+                groups == snapshot.groups &&
+                webhookState == snapshot.webhookState
+            ) {
+                snapshot
+            } else {
+                snapshot.copy(
+                    schema = maxOf(snapshot.schema, NightbellSnapshot.SCHEMA_VERSION),
+                    monitors = migratedMonitors,
+                    runtimes = runtimes,
+                    settings = settings,
+                    groups = groups,
+                    webhookState = webhookState,
+                )
+            }
+        }
+
+        private fun pruneGroupsPure(groups: List<MonitorGroup>, known: Set<String>): List<MonitorGroup> {
+            if (groups.isEmpty()) return groups
+            val seen = mutableSetOf<String>()
+            return groups.map { group ->
+                val members = group.memberIds.filter { it in known && seen.add(it) }
+                if (members == group.memberIds) group else group.copy(memberIds = members)
+            }
+        }
 
         /**
          * Where a store this build could not read is kept, untouched.

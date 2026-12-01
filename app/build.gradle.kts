@@ -624,8 +624,13 @@ android {
         // 3.25.1 keeps Check my connection first trusting the reference past six
         // hours of silence, up to two days, so flight mode with Wi-Fi on no longer
         // pages "Can't resolve" after six hours (issue 23).
-        versionCode = 55
-        versionName = "3.25.1"
+        //
+        // 3.26.0 lets urgent monitors break through quiet hours by default (with a
+        // schema v2 migration preserving full silence for existing quiet-hours users),
+        // adds a 1-tap full-screen 3am alarm preview, and adds starter templates for
+        // Uptime Kuma, Prometheus Alertmanager, and Pi-hole / AdGuard DNS.
+        versionCode = 56
+        versionName = "3.26.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

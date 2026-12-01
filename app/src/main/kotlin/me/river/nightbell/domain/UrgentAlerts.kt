@@ -137,6 +137,18 @@ object UrgentAlerts {
         return nowMs - newestVerdictAt >= repeatMinutes.coerceAtLeast(1) * 60_000L
     }
 
+    /**
+     * True when quiet hours are active right now and the policy does not allow
+     * urgent monitors to break through them.
+     */
+    fun quietHoursBlock(policy: AlertPolicy, minuteOfDay: Int): Boolean {
+        if (!policy.quietHoursEnabled) return false
+        if (!AlertDecider.inQuietHours(minuteOfDay, policy.quietStartMinute, policy.quietEndMinute)) {
+            return false
+        }
+        return !policy.urgentBypassesQuiet
+    }
+
     /** Milliseconds until the next repeat is due, or null when nothing is pending. */
     fun nextRepeatDelayMs(state: State, nowMs: Long, repeatMinutes: Int): Long? {
         if (!state.nagging) return null

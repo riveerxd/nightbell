@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import me.river.nightbell.UrgentAlertActivity
 import me.river.nightbell.domain.AlertSeverity
 import me.river.nightbell.domain.alertsFiring
 import me.river.nightbell.domain.alertsFiringLine
@@ -521,6 +522,9 @@ fun DashboardScreen(
                             FirstRunStarter(
                                 onPickTemplate = onPickTemplate,
                                 onBlank = onAddMonitor,
+                                onTestAlarm = {
+                                    context.startActivity(UrgentAlertActivity.previewIntent(context))
+                                },
                             )
                         }
                     } else if (visible.isEmpty()) {
@@ -842,6 +846,7 @@ private fun NightbellWordmark() {
 private fun FirstRunStarter(
     onPickTemplate: (String) -> Unit,
     onBlank: () -> Unit,
+    onTestAlarm: () -> Unit,
 ) {
     Column {
         GlassCard {
@@ -853,17 +858,33 @@ private fun FirstRunStarter(
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "Pick a starting point and Nightbell fills in the cadence, the " +
-                    "expectations and the alerting. You only need a URL — everything " +
+                    "expectations and the alerting. You only need an address, and everything " +
                     "else is still yours to change before it saves.",
                 style = MaterialTheme.typography.bodySmall,
                 color = NightbellColors.TextTertiary,
+            )
+            Spacer(Modifier.height(14.dp))
+            NightbellButton(
+                text = "Test the 3am alarm",
+                onClick = onTestAlarm,
+                icon = NightbellIcons.Bell,
+                tone = ButtonTone.Secondary,
+                modifier = Modifier.fillMaxWidth().testTag("empty-test-alarm"),
+            )
+            Spacer(Modifier.height(8.dp))
+            NightbellButton(
+                text = "Start from scratch",
+                onClick = onBlank,
+                icon = NightbellIcons.Plus,
+                tone = ButtonTone.Ghost,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         Spacer(Modifier.height(12.dp))
         MonitorTemplates.all.forEach { template ->
             GlassCard(
                 onClick = { onPickTemplate(template.id) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("template-${template.id}"),
                 contentPadding = 16.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -872,6 +893,10 @@ private fun FirstRunStarter(
                             "website" -> NightbellIcons.Globe
                             "health-endpoint" -> NightbellIcons.Shield
                             "api-latency" -> NightbellIcons.Gauge
+                            "github-repo" -> NightbellIcons.Repo
+                            "uptime-kuma" -> NightbellIcons.Activity
+                            "alertmanager" -> NightbellIcons.Warning
+                            "pihole-dns" -> NightbellIcons.Datagram
                             else -> NightbellIcons.Pointer
                         },
                         accent = NightbellColors.Aqua,
@@ -901,18 +926,6 @@ private fun FirstRunStarter(
             }
             Spacer(Modifier.height(10.dp))
         }
-        // Full width, squared off with the template rows above it. This was held
-        // to two thirds for a while to keep clear of the floating add button in
-        // the corner, but the empty state is short enough that they never meet,
-        // and the short button read as a ragged edge at the bottom of a column of
-        // cards that all reach both margins.
-        NightbellButton(
-            text = "Start from scratch",
-            onClick = onBlank,
-            icon = NightbellIcons.Plus,
-            tone = ButtonTone.Secondary,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

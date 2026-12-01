@@ -1,0 +1,3 @@
+Monitores urgentes agora atravessam o horário silencioso por padrão, permitindo silenciar verificações comuns à noite e ainda acordar em quedas reais. Também é possível testar o alarme em tela cheia com um toque e começar com modelos prontos para Uptime Kuma, Prometheus Alertmanager e Pi-hole ou AdGuard DNS.
+
+Instalações existentes que já usavam o horário silencioso sem o desvio anterior mantêm os alertas urgentes silenciados após a atualização para evitar surpresas à noite. Você pode ativar "Still wake for urgent monitors" em Settings, Alerts, Quiet hours quando quiser.

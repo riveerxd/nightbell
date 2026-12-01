@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import me.river.nightbell.UrgentAlertActivity
 import me.river.nightbell.data.Nightbell
 import me.river.nightbell.domain.PagerReadiness
 import me.river.nightbell.domain.PagerReadiness.Requirement
@@ -79,6 +80,9 @@ const val TAG_DISMISS: String = "pager-setup-dismiss"
 
 /** The "stop showing me this" button, which exists only on the launch gate. */
 const val TAG_SILENCE: String = "pager-setup-silence"
+
+/** Opens the live full-screen urgent alarm preview without creating a monitor. */
+const val TAG_TEST_ALARM: String = "pager-setup-test-alarm"
 
 /**
  * Where the screen was entered from, which decides how it is left.
@@ -256,6 +260,16 @@ fun PagerSetupScreen(
                 onClick = { grant(next) },
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (state.canPageAtAll) {
+                Spacer(Modifier.height(10.dp))
+                NightbellButton(
+                    text = "Test the 3am alarm",
+                    onClick = { context.startActivity(UrgentAlertActivity.previewIntent(context)) },
+                    icon = NightbellIcons.Bell,
+                    tone = ButtonTone.Secondary,
+                    modifier = Modifier.fillMaxWidth().testTag(TAG_TEST_ALARM),
+                )
+            }
             Spacer(Modifier.height(10.dp))
             NightbellButton(
                 text = when {
@@ -276,6 +290,14 @@ fun PagerSetupScreen(
                 modifier = Modifier.fillMaxWidth().testTag(TAG_DISMISS),
                 accent = NightbellColors.Mint,
                 accentEnd = NightbellColors.Mint,
+            )
+            Spacer(Modifier.height(10.dp))
+            NightbellButton(
+                text = "Test the 3am alarm",
+                onClick = { context.startActivity(UrgentAlertActivity.previewIntent(context)) },
+                icon = NightbellIcons.Bell,
+                tone = ButtonTone.Secondary,
+                modifier = Modifier.fillMaxWidth().testTag(TAG_TEST_ALARM),
             )
         }
 

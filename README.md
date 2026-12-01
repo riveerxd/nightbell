@@ -28,6 +28,7 @@
 
 <p>
   <a href="https://nightbell.app">nightbell.app</a> &nbsp;·&nbsp;
+  <a href="https://nightbell.app/guides">Guides</a> &nbsp;·&nbsp;
   <a href="#why">Why</a> &nbsp;·&nbsp;
   <a href="#what-it-watches">What it watches</a> &nbsp;·&nbsp;
   <a href="#your-services-own-health-report">Health reports</a> &nbsp;·&nbsp;
@@ -60,13 +61,13 @@ call, with a looping alarm that keeps going until you acknowledge it, and it
 wakes the screen if the phone is locked.
 
 <div align="center">
-  <img src="docs/screens/urgent-b.png" width="260" alt="The urgent alert: a red heads-up with Acknowledge, Re-check and Mute" />
+  <img src="docs/screens/urgent-alert.gif" width="640" alt="Nightbell escalating a failed check to a full-screen red urgent alarm on a locked phone" />
 </div>
 
 > [!NOTE]
-> Three buttons, because at 3am you want to decide one thing: **Ack** silences it,
+> Three buttons on the red heads-up because at 3am you want to decide one thing: **Ack** silences it,
 > **Re-check** runs the check again there and then, and the crossed bell **mutes**
-> that monitor for an hour.
+> that monitor for an hour. On a locked phone it opens the full-screen red page above.
 
 ---
 
@@ -277,6 +278,19 @@ light-theme re-pick, and the reasoning behind the awkward parts. It is the file
 to read before changing anything load-bearing.
 
 </details>
+
+---
+
+## Guides
+
+Step-by-step setups live on [nightbell.app/guides](https://nightbell.app/guides):
+
+- [Uptime Kuma on Android](https://nightbell.app/uptime-kuma-on-android): read `/metrics` directly so any down Kuma monitor wakes you with the full-screen alarm.
+- [Prometheus and Alertmanager on Android](https://nightbell.app/prometheus-alertmanager-android): poll `/api/v2/alerts` or a PromQL query without a paid pager relay.
+- [WireGuard server monitoring](https://nightbell.app/wireguard-server-monitoring): silent UDP probing plus ICMP reachability for silent VPN endpoints.
+- [Homelab monitoring on Android](https://nightbell.app/homelab-monitoring-on-android): HTTP, ping, TCP, UDP and self-signed TLS from your pocket.
+- [Monitor website changes on Android](https://nightbell.app/monitor-website-changes-android): watch one tapped DOM element in a real WebView.
+- [SSL certificate expiry monitor](https://nightbell.app/ssl-certificate-expiry-monitor-android): warn days ahead on every HTTPS handshake without waking you at 3am.
 
 ---
 

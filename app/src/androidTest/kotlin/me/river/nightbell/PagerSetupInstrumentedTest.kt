@@ -90,7 +90,7 @@ class PagerSetupInstrumentedTest {
 
         // By tag, not by text: the label is "Skip for now" or "Continue anyway"
         // depending on whether notifications happen to be granted already.
-        composeRule.onNodeWithTag(TAG_DISMISS).performClick()
+        composeRule.onNodeWithTag(TAG_DISMISS).performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("NIGHTBELL").assertIsDisplayed()
 
@@ -109,7 +109,7 @@ class PagerSetupInstrumentedTest {
         NightbellTestSupport.resetAppAtPagerSetup()
         launch()
 
-        composeRule.onNodeWithTag(TAG_SILENCE).performClick()
+        composeRule.onNodeWithTag(TAG_SILENCE).performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("NIGHTBELL").assertIsDisplayed()
 
@@ -134,7 +134,7 @@ class PagerSetupInstrumentedTest {
     fun rotatingAfterASkipDoesNotThrowTheUserBackIntoTheGate() {
         NightbellTestSupport.resetAppAtPagerSetup()
         launch()
-        composeRule.onNodeWithTag(TAG_DISMISS).performClick()
+        composeRule.onNodeWithTag(TAG_DISMISS).performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("NIGHTBELL").assertIsDisplayed()
 
@@ -175,7 +175,7 @@ class PagerSetupInstrumentedTest {
 
         // Back to Settings rather than to the dashboard, because Settings is what
         // is behind it.
-        composeRule.onNodeWithTag(TAG_DISMISS).performClick()
+        composeRule.onNodeWithTag(TAG_DISMISS).performScrollTo().performClick()
         composeRule.waitForIdle()
         scrollSettingsTo("pager-check-at-launch")
         composeRule.onNodeWithTag("pager-check-at-launch").performClick()
